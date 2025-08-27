@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html>
+<head>
+  <title>Back Cam Gesture Control</title>
+  <style>
+    body {
+      background: black;
+      color: lime;
+      font-family: monospace;
+      text-align: center;
+    }
+    video, canvas {
+      margin-top: 10px;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+    #status {
+      font-size: 20px;
+      margin-top: 10px;
+      color: cyan;
+    }
+  </style>
+</head>
+<body>
+  <h1> Back Cam Gesture Launcher</h1>
+  <p> 5 fingers = Open Website |  2 fingers = Home</p>
+  <video id="video" width="640" height="480" autoplay playsinline></video>
+  <canvas id="canvas" width="640" height="480"></canvas>
+  <div id="status">Waiting for gesture...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose"></script>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const statusDiv = document.getElementById('status');
+
+    let lastGesture = "";
+    let currentIndex = 0;
+
+    const websites = [
+      "https://www.google.com",
+      "https://www.youtube.com",
+      "https://www.facebook.com",
+      "https://www.instagram.com",
+      "https://www.twitter.com",
+      "https://www.linkedin.com",
+      "https://www.reddit.com",
+      "https://www.amazon.com",
+      "https://www.netflix.com",
+      "https://github.com",
+      "https://stackoverflow.com",
+      "https://chat.openai.com",
+      "https://microsoft.com",
+      "https://apple.com",
+      "https://wikipedia.org",
+      
+  "https://www.google.com",
+  "https://www.youtube.com",
+  "https://www.facebook.com",
+  "https://www.instagram.com",
+  "https://www.twitter.com",
+  "https://www.linkedin.com",
+  "https://www.reddit.com",
+  "https://www.amazon.com",
+  "https://www.netflix.com",
+  "https://github.com",
+  "https://stackoverflow.com",
+  "https://chat.openai.com",
+  "https://www.microsoft.com",
+  "https://www.apple.com",
+  "https://www.wikipedia.org",
+  "https://www.quora.com",
+  "https://www.tumblr.com",
+  "https://www.bing.com",
+  "https://www.dropbox.com",
+  "https://www.paypal.com",
+  "https://www.nytimes.com",
+  "https://www.cnn.com",
+  "https://www.bbc.com",
+  "https://www.espn.com",
+  "https://www.imdb.com",
+  "https://www.pinterest.com",
+  "https://www.ebay.com",
+  "https://www.twitch.tv",
+  "https://www.flickr.com",
+  "https://www.spotify.com",
+  "https://www.airbnb.com",
+  "https://www.udemy.com",
+  "https://www.khanacademy.org",
+  "https://www.stackexchange.com",
+  "https://www.behance.net",
+  "https://www.medium.com",
+  "https://www.yelp.com",
+  "https://www.canva.com",
+  "https://www.slack.com",
+  "https://www.mozilla.org",
+  
+  "https://www.nationalgeographic.com",
+  "https://www.booking.com",
+  "https://www.zillow.com",
+  "https://www.coursera.org",
+  "https://www.edx.org",
+  "https://www.weather.com",
+  "https://www.mapquest.com",
+  "https://www.indeed.com",
+  "https://www.glassdoor.com",
+  "https://www.nike.com",
+  "https://www.adidas.com",
+  "https://www.hulu.com",
+  "https://www.hotstar.com",
+  "https://www.ted.com",
+  "https://www.pixabay.com",
+  "https://www.pexels.com",
+  "https://www.walmart.com",
+  "https://www.target.com",
+  "https://www.flipkart.com",
+  "https://www.myntra.com",
+  
+  "https://www.google.com",
+  "https://www.youtube.com",
+  "https://www.facebook.com",
+  "https://www.instagram.com",
+  "https://www.twitter.com",
+  "https://www.linkedin.com",
+  "https://www.reddit.com",
+  "https://www.quora.com",
+  "https://www.tumblr.com",
+  "https://www.pinterest.com",
+
+  
+  "https://www.amazon.com",
+  "https://www.ebay.com",
+  "https://www.flipkart.com",
+  "https://www.myntra.com",
+  "https://www.target.com",
+  "https://www.walmart.com",
+  "https://www.nike.com",
+  "https://www.adidas.com",
+  "https://www.apple.com",
+  "https://www.microsoft.com",
+
+  
+  "https://www.netflix.com",
+  "https://www.hulu.com",
+  "https://www.hotstar.com",
+  "https://www.spotify.com",
+  "https://www.twitch.tv",
+  "https://www.imdb.com",
+  "https://www.espn.com",
+  "https://www.youtube.com", // (Already listed once)
+
+  
+  "https://github.com",
+  "https://stackoverflow.com",
+  "https://stackexchange.com",
+  "https://chat.openai.com",
+  "https://www.bing.com",
+  "https://www.dropbox.com",
+  "https://www.paypal.com",
+  "https://www.slack.com",
+  "https://www.mozilla.org",
+  "https://www.canva.com",
+
+  
+  "https://www.wikipedia.org",
+  "https://www.nytimes.com",
+  "https://www.cnn.com",
+  "https://www.bbc.com",
+  "https://www.medium.com",
+  "https://www.behance.net",
+  "https://www.nationalgeographic.com",
+  "https://www.ted.com",
+  "https://www.weather.com",
+
+  
+  "https://www.booking.com",
+  "https://www.airbnb.com",
+  "https://www.zillow.com",
+  "https://www.mapquest.com",
+
+  
+  "https://www.udemy.com",
+  "https://www.khanacademy.org",
+  "https://www.coursera.org",
+  "https://www.edx.org",
+
+  
+  "https://www.indeed.com",
+  "https://www.glassdoor.com",
+
+  
+  "https://www.pixabay.com",
+  "https://www.pexels.com",
+  "https://www.flickr.com"
+
+
+
+    ];
+
+    async function setupCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { exact: "environment" } }
+        });
+        video.srcObject = stream;
+        return new Promise(resolve => {
+          video.onloadedmetadata = () => resolve(video);
+        });
+      } catch (err) {
+        statusDiv.textContent = "❌ Back camera not available. Trying default camera...";
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        return new Promise(resolve => {
+          video.onloadedmetadata = () => resolve(video);
+        });
+      }
+    }
+
+    function countFingers(landmarks) {
+      const tipIds = [8, 12, 16, 20];
+      let count = 0;
+      for (let i = 0; i < tipIds.length; i++) {
+        if (landmarks[tipIds[i]][1] < landmarks[tipIds[i] - 2][1]) {
+          count++;
+        }
+      }
+      if (landmarks[4][0] > landmarks[3][0]) count++; // Thumb
+      return count;
+    }
+
+    async function detectGesture(model) {
+      const predictions = await model.estimateHands(video);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      if (predictions.length > 0) {
+        const landmarks = predictions[0].landmarks;
+        for (let i = 0; i < landmarks.length; i++) {
+          const [x, y] = landmarks[i];
+          ctx.fillStyle = "lime";
+          ctx.fillRect(x, y, 5, 5);
+        }
+
+        const fingers = countFingers(landmarks);
+
+        if (fingers === 5 && lastGesture !== "full") {
+          lastGesture = "full";
+          statusDiv.textContent = " Opening next website...";
+          currentIndex = (currentIndex + 1) % websites.length;
+          window.open(websites[currentIndex], "_blank");
+        } else if (fingers === 2 && lastGesture !== "peace") {
+          lastGesture = "peace";
+          statusDiv.textContent = " Back to Home (no redirect)";
+        } else if (fingers !== 5 && fingers !== 2) {
+          lastGesture = "";
+          statusDiv.textContent = "Waiting for gesture...";
+        }
+      } else {
+        lastGesture = "";
+        statusDiv.textContent = "Waiting for gesture...";
+      }
+    }
+
+    async function main() {
+      await setupCamera();
+      video.play();
+      const model = await handpose.load();
+      setInterval(() => detectGesture(model), 1200);
+    }
+
+    main();
+  </script>
+</body>
+</html>
+
+</body>
+</html>
